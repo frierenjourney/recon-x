@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ReconX - Scan History</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .history-table { width: 100%; margin-top: 20px; }
+        .history-table table { width: 100%; border-collapse: collapse; }
+        .history-table th { background: #222; color: #00ff41; padding: 12px; text-align: left; }
+        .history-table td { padding: 10px; border-bottom: 1px solid #222; color: #ccc; }
+        .history-table tr:hover { background: #111; }
+        .status-ok { color: #00ff41; }
+        .status-error { color: #ff0000; }
+        .back-link { display: inline-block; margin: 20px 0; color: #00ff41; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="/" class="back-link">← Back to Scan</a>
+    
+    <div class="header" style="margin-bottom:30px">
+        <h1>📜 Scan History</h1>
+    </div>
+
+    <div class="history-table">
+        <table>
+            <tr>
+                <th>Domain</th>
+                <th>Timestamp</th>
+                <th>Status</th>
+                <th>Findings</th>
+                <th>Critical</th>
+                <th>Action</th>
+            </tr>
+            {% for scan in scans %}
+            <tr>
+                <td>{{ scan[1] }}</td>
+                <td>{{ scan[2] }}</td>
+                <td class="{% if 'error' in scan[3] %}status-error{% else %}status-ok{% endif %}">
+                    {{ scan[3] }}
+                </td>
+                <td>{{ scan[4] or 0 }}</td>
+                <td style="color: #ff0000">{{ scan[5] or 0 }}</td>
+                <td>
+                    {% if scan[3] == 'completed' %}
+                    <a href="/report/{{ scan[1] }}" style="color: #00ff41">View Report</a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

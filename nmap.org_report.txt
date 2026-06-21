@@ -1,0 +1,48 @@
+RECON REPORT FOR: nmap.org
+============================================================
+
+[SUBDOMAINS] — 17 found
+  → ALT1.ASPMX.L.GOOGLE.COM
+  → ALT2.ASPMX.L.GOOGLE.COM
+  → ASPMX.L.GOOGLE.COM
+  → ASPMX2.GOOGLEMAIL.COM
+  → ASPMX3.GOOGLEMAIL.COM
+  → ack.nmap.org
+  → changeme.nmap.org
+  → forum.nmap.org
+  → issues.nmap.org
+  → nmap.org
+  → research.nmap.org
+  → scanme.nmap.org
+  → scanme2.nmap.org
+  → scannme.nmap.org
+  → svn.nmap.org
+  → wildcard-test.nmap.org
+  → wildcard.nmap.org
+
+[IPv4] — 1 found
+  → 50.116.1.184
+
+[IPv6] — 1 found
+  → 2600:3c01:e000:3e6::6d4e:7061
+
+[MX RECORDS] — 5 found
+  → ALT1.ASPMX.L.GOOGLE.COM
+  → ALT2.ASPMX.L.GOOGLE.COM
+  → ASPMX.L.GOOGLE.COM
+  → ASPMX2.GOOGLEMAIL.COM
+  → ASPMX3.GOOGLEMAIL.COM
+
+[NS RECORDS] — 5 found
+  → ns1.linode.com
+  → ns2.linode.com
+  → ns3.linode.com
+  → ns4.linode.com
+  → ns5.linode.com
+
+[EMAILS] — 0 found
+
+[PEOPLE] — 0 found
+
+[ZONE TRANSFER]
+  → Failed

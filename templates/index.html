@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReconX - OSINT Recon Tool</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🔍 ReconX</h1>
+        <p>Automated OSINT Reconnaissance Tool</p>
+    </div>
+
+    <div class="scan-box">
+        <input type="text" id="domain" placeholder="Enter domain (e.g. nmap.org)" />
+        <button onclick="startScan()">START SCAN</button>
+    </div>
+
+    <div class="progress-box" id="progress-box" style="display:none">
+        <h3>Scan Progress</h3>
+        <div class="status-item" id="status-text">Initializing...</div>
+        <div class="loader"></div>
+    </div>
+
+    <div class="result-box" id="result-box" style="display:none">
+        <h3>✅ Scan Complete!</h3>
+        <button onclick="viewReport()">VIEW FULL REPORT</button>
+        <button onclick="window.location.href='/history'" style="margin-left: 10px">SCAN HISTORY</button>
+    </div>
+
+<script>
+let currentDomain = '';
+
+function startScan() {
+    const domain = document.getElementById('domain').value.trim();
+    if (!domain) {
+        alert('Please enter a domain');
+        return;
+    }
+
+    currentDomain = domain;
+
+    // show progress
+    document.getElementById('progress-box').style.display = 'block';
+    document.getElementById('result-box').style.display = 'none';
+    document.getElementById('status-text').innerText = 'Starting scan on ' + domain + '...';
+
+    // send scan request
+    fetch('/scan', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'domain=' + domain
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+        // start polling status
+        pollStatus(domain);
+    });
+}
+
+function pollStatus(domain) {
+    const interval = setInterval(() => {
+        fetch('/status/' + domain)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('status-text').innerText = 
+                'Status: ' + data.status;
+
+            if (data.status === 'done') {
+                clearInterval(interval);
+                document.getElementById('progress-box').style.display = 'none';
+                document.getElementById('result-box').style.display = 'block';
+            }
+
+            if (data.status.startsWith('error')) {
+                clearInterval(interval);
+                document.getElementById('status-text').innerText = 
+                    '❌ ' + data.status;
+            }
+        });
+    }, 3000); // check every 3 seconds
+}
+
+function viewReport() {
+    window.location.href = '/report/' + currentDomain;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+
+# Flask
+instance/
+.webassets-cache
+
+# Database
+*.db
+scans.db
+
+# Logs
+*.log
+nohup.out
+flask.log
+
+# OS
+.DS_Store
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Temp files
+*.tmp
+.swp
