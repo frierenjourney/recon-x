@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ReconX Report - {{ domain }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .report { max-width: 900px; margin: 40px auto; padding: 20px; }
+        .section { margin: 30px 0; border: 1px solid #333; padding: 20px; }
+        .section h2 { color: #00ff41; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .item { color: #ccc; padding: 5px 0; font-size: 0.9em; }
+        .item span { color: #00ff41; }
+        .critical { color: #ff0000; }
+        .high     { color: #ff6600; }
+        .medium   { color: #ffaa00; }
+        .low      { color: #00ff41; }
+        .back-btn { display: inline-block; margin: 20px 0; padding: 10px 20px; border: 1px solid #00ff41; color: #00ff41; text-decoration: none; }
+        .back-btn:hover { background: #00ff41; color: #000; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #222; color: #00ff41; padding: 10px; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #222; color: #ccc; font-size: 0.85em; }
+        tr:hover { background: #111; }
+    </style>
+</head>
+<body>
+<div class="report">
+
+    <a href="/" class="back-btn">← NEW SCAN</a>
+<a href="/download/{{ domain }}" class="back-btn" style="margin-left: 10px">📥 DOWNLOAD PDF</a>
+
+    <div class="header" style="margin-bottom:30px">
+        <h1>🔍 ReconX Report</h1>
+        <p>Target: <span style="color:#00ff41">{{ domain }}</span></p>
+    </div>
+
+    <!-- WHOIS -->
+    <div class="section">
+        <h2>📋 WHOIS Information</h2>
+        <div class="item">Registrar: <span>{{ data.whois.registrar or 'N/A' }}</span></div>
+        <div class="item">Owner: <span>{{ data.whois.owner or 'Privacy Protected' }}</span></div>
+        <div class="item">Country: <span>{{ data.whois.country or 'N/A' }}</span></div>
+        <div class="item">Created: <span>{{ data.whois.creation_date or 'N/A' }}</span></div>
+        <div class="item">Expires: <span>{{ data.whois.expiry_date or 'N/A' }}</span></div>
+    </div>
+
+    <!-- OPEN PORTS -->
+    <div class="section">
+        <h2>🔌 Open Ports & Services</h2>
+        <table>
+            <tr>
+                <th>Port</th>
+                <th>Service</th>
+                <th>Version</th>
+            </tr>
+            {% for port in data.nmap.open_ports %}
+            <tr>
+                <td>{{ port.port }}/tcp</td>
+                <td>{{ port.service }}</td>
+                <td>{{ port.version }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- VULNERABILITIES -->
+    <div class="section">
+        <h2>⚠️ Vulnerability Findings</h2>
+        {% if data.cve %}
+            <table>
+                <tr>
+                    <th>Severity</th>
+                    <th>Port</th>
+                    <th>Service</th>
+                    <th>CVE</th>
+                    <th>Details</th>
+                </tr>
+                {% for v in data.cve %}
+                <tr>
+                    <td class="{{ v.severity | lower }}">{{ v.severity }}</td>
+                    <td>{{ v.port }}</td>
+                    <td>{{ v.service }}</td>
+                    <td>{{ v.cve }}</td>
+                    <td>{{ v.description }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <div class="item">No known vulnerabilities found</div>
+        {% endif %}
+    </div>
+
+    <!-- SUBDOMAINS -->
+    <div class="section">
+        <h2>🌐 Subdomains ({{ data.merged.subdomains | length }})</h2>
+        {% for sub in data.merged.subdomains | sort %}
+        <div class="item">→ <span>{{ sub }}</span></div>
+        {% endfor %}
+    </div>
+
+    <!-- DNS RECORDS -->
+    <div class="section">
+        <h2>📡 DNS Records</h2>
+        <div class="item"><b>IPv4:</b></div>
+        {% for ip in data.merged.ipv4 %}
+        <div class="item">→ <span>{{ ip }}</span></div>
+        {% endfor %}
+
+        <div class="item" style="margin-top:10px"><b>IPv6:</b></div>
+        {% for ip in data.merged.ipv6 %}
+        <div class="item">→ <span>{{ ip }}</span></div>
+        {% endfor %}
+
+        <div class="item" style="margin-top:10px"><b>Mail Servers (MX):</b></div>
+        {% for mx in data.merged.mx_records %}
+        <div class="item">→ <span>{{ mx }}</span></div>
+        {% endfor %}
+
+        <div class="item" style="margin-top:10px"><b>Name Servers (NS):</b></div>
+        {% for ns in data.merged.ns_records %}
+        <div class="item">→ <span>{{ ns }}</span></div>
+        {% endfor %}
+
+        <div class="item" style="margin-top:10px"><b>Zone Transfer:</b>
+        <span>{{ "✅ SUCCESSFUL - CRITICAL!" if data.merged.zone_transfer else "❌ Failed (Protected)" }}</span></div>
+    </div>
+
+    <!-- EMAILS -->
+    <div class="section">
+        <h2>📧 Emails & People</h2>
+        {% if data.merged.emails %}
+            {% for email in data.merged.emails %}
+            <div class="item">→ <span>{{ email }}</span></div>
+            {% endfor %}
+        {% else %}
+            <div class="item">No emails found</div>
+        {% endif %}
+
+        {% if data.merged.people %}
+            <div class="item" style="margin-top:10px"><b>People:</b></div>
+            {% for person in data.merged.people %}
+            <div class="item">→ <span>{{ person }}</span></div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>
